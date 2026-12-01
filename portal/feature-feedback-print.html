@@ -15,7 +15,7 @@
   .bar button { padding:7px 14px; border:0; border-radius:8px; background:var(--r); color:#fff; font-weight:800; font-family:inherit; cursor:pointer; }
   .bar .ghost { background:#374151; }
   .bar .sp { margin-left:auto; }
-  .sheet { width:210mm; min-height:297mm; margin:16px auto; background:#fff; padding:13mm 14mm 10mm; box-shadow:0 2px 12px rgba(0,0,0,.12); }
+  .sheet { width:210mm; height:297mm; display:flex; flex-direction:column; overflow:hidden; margin:16px auto; background:#fff; padding:13mm 14mm 10mm; box-shadow:0 2px 12px rgba(0,0,0,.12); }
   .hd { display:flex; align-items:center; gap:12px; }
   .logo { font-size:30px; font-weight:900; color:var(--r); letter-spacing:-1px; font-style:italic; }
   .logo-img { height:34px; width:auto; display:block; }
@@ -33,7 +33,7 @@
   .sec td { background:var(--soft); padding:5px 8px; font-weight:900; color:var(--r); font-size:13px; }
   .sec td small { color:var(--mute); font-weight:500; font-size:12px; margin-left:8px; }
   .sec td.n { text-align:center; width:34px; font-size:11px; }
-  .q td { padding:5px 8px; border-bottom:1px solid #f1f1f1; }
+  .q td { padding:7px 8px; border-bottom:1px solid #f1f1f1; }
   .q:nth-child(odd) td { background:#fafafa; }
   .q td.no { width:24px; text-align:center; color:var(--mute); font-weight:700; font-size:13px; }
   .q td.tag { width:56px; color:var(--r); font-weight:900; }
@@ -41,7 +41,12 @@
   .q td.c i { display:inline-block; width:16px; height:16px; border:1.4px solid #111; border-radius:50%; vertical-align:middle; }
   .sub td { padding:6px 8px 8px; text-align:right; font-size:12px; font-weight:700; border-top:1px solid var(--line); }
   .sub td span { display:inline-block; width:90px; border-bottom:1px solid #6b7280; margin:0 6px 0 14px; }
-  .box { border:1.3px solid var(--line); border-radius:6px; padding:8px 11px 9px; margin-bottom:7px; }
+  .box { border:1.3px solid var(--line); border-radius:6px; padding:8px 11px 9px; margin-bottom:7px; display:flex; flex-direction:column; }
+  .p2 { flex:1; display:flex; flex-direction:column; min-height:0; }
+  .p2 > .box, .p2 > .two { flex:1; }
+  .two > .box { margin-bottom:0; }
+  .p2 > .two { margin-bottom:7px; }
+  .wa { flex:1; min-height:46px; margin-top:8px; background:repeating-linear-gradient(to bottom, transparent 0, transparent 22px, #cbd5e1 22px, #cbd5e1 23px); }
   .bt { display:flex; align-items:center; gap:8px; font-weight:900; font-size:14px; }
   .bt i { font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--r); color:#fff; font-size:11px; display:inline-flex; align-items:center; justify-content:center; }
   .bt small { font-weight:500; font-size:12px; color:var(--mute); }
@@ -100,14 +105,16 @@ function sheet(p, date) {
     </table>
 
     <div class="part"><span class="pill"><small>PART 2</small>정성 피드백</span><span class="h">선택 사항 · 한 줄이라도 구체적으로 적어 주시면 발표자에게 큰 도움이 됩니다.</span></div>
+    <div class="p2">
     <div class="box"><div class="bt"><i>1</i>연결 가능한 리퍼럴은? <small>떠오르는 사람·업체를 1곳이라도 (이름 / 업종 / 나와의 관계)</small></div>
-      <div class="wl"></div><div class="wl"></div>
+      <div class="wa"></div>
       <div class="mth"><b>연결 방법</b>${FF_METHODS.map(x => `<span>${x}</span>`).join('')}</div></div>
     <div class="box"><div class="bt"><i>2</i>도움이 되는 아이디어는? <small>사업·영업·발표에 보탬이 될 아이디어, 정보, 협업 제안</small></div>
-      <div class="wl"></div><div class="wl"></div></div>
+      <div class="wa"></div></div>
     <div class="two">
-      <div class="box"><div class="bt"><i>3</i>가장 기억에 남는 한 가지</div><div class="wl"></div><div class="wl"></div></div>
-      <div class="box"><div class="bt"><i>4</i>이것 하나만 바꾼다면</div><div class="wl"></div><div class="wl"></div></div>
+      <div class="box"><div class="bt"><i>3</i>가장 기억에 남는 한 가지</div><div class="wa"></div></div>
+      <div class="box"><div class="bt"><i>4</i>이것 하나만 바꾼다면</div><div class="wa"></div></div>
+    </div>
     </div>
     <div class="quote">“우리 모두에게는 피드백을 주는 사람이 필요합니다. 그것이 우리가 성장하는 방법입니다.” <small>— 빌 게이츠</small></div>
   </div>`;
