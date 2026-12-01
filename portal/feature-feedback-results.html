@@ -71,153 +71,52 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/supabase-config.js"></script>
+<script src="/portal/js/ff-core.js"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const presenterParam = params.get('presenter') || '';
-
-const QUESTIONS = [
-  { key:'q1', text:'어떤 일을 하시는지 잘 이해됐다', short:'이해' },
-  { key:'q2', text:'어떤 분을 소개해 드리면 좋을지 떠올랐다', short:'소개 대상' },
-  { key:'q3', text:'다른 분들과 구별되는 점이 인상 깊었다', short:'차별점' },
-  { key:'q4', text:'"이런 분 소개해 주세요"라는 요청이 구체적으로 전달됐다', short:'소개 요청' },
-  { key:'q5', text:'발표를 들으며 떠오르는 분이 있었다', short:'떠오름' },
-  { key:'q6', text:'믿을 수 있는 분이라는 느낌이 들었다', short:'신뢰' },
-];
-
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 let allFeedback = [];
 
-function avg(arr, key) {
-  const vals = arr.map(r=>r[key]).filter(v=>v!=null);
-  return vals.length ? vals.reduce((s,v)=>s+v,0)/vals.length : null;
-}
-function fmt(v) { return v!=null ? v.toFixed(1) : '—'; }
-function scoreClass(v) { return v>=4.2?'score-high':v>=3.0?'score-mid':'score-low'; }
-
-function groupByPresenter(data) {
-  const map = {};
-  data.forEach(r => { if(!map[r.presenter_name]) map[r.presenter_name]=[]; map[r.presenter_name].push(r); });
-  return Object.entries(map).sort((a,b) => {
-    const sa=QUESTIONS.reduce((s,q)=>s+(avg(a[1],q.key)||0),0);
-    const sb2=QUESTIONS.reduce((s,q)=>s+(avg(b[1],q.key)||0),0);
-    return sb2-sa;
-  });
-}
-
-function renderSummary(grouped) {
-  const tbl = document.getElementById('summaryTbl');
-  if (!grouped.length) { tbl.innerHTML=''; return; }
-  tbl.innerHTML = `
-    <thead><tr><th>발표자</th><th>응답</th>${QUESTIONS.map(q=>`<th>${q.short}</th>`).join('')}<th>평균</th></tr></thead>
-    <tbody>${grouped.map(([name,recs]) => {
-      const avgs=QUESTIONS.map(q=>avg(recs,q.key));
-      const tot=avgs.filter(v=>v!=null);
-      const ov=tot.length?tot.reduce((s,v)=>s+v,0)/tot.length:null;
-      return `<tr><td style="font-weight:700">${name}</td><td>${recs.length}</td>
-        ${avgs.map(v=>`<td><span class="score-chip ${scoreClass(v??0)}">${fmt(v)}</span></td>`).join('')}
-        <td><span class="score-chip ${scoreClass(ov??0)}" style="font-size:13px">${fmt(ov)}</span></td></tr>`;
-    }).join('')}</tbody>`;
-}
-
-function renderCards(grouped) {
-  document.getElementById('detailCards').innerHTML = grouped.map(([name,recs]) => {
-    const avgs=QUESTIONS.map(q=>avg(recs,q.key));
-    const tot=avgs.filter(v=>v!=null);
-    const ov=tot.length?tot.reduce((s,v)=>s+v,0)/tot.length:null;
-    const comments=recs.filter(r=>r.comment);
-    const eid=encodeURIComponent(name);
-    return `<div class="presenter-card">
-      <div class="pc-header">
-        <div><div class="pc-name">${name}</div><div class="pc-meta">응답 ${recs.length}건</div></div>
-        <div style="text-align:right"><div class="pc-avg">${fmt(ov)}</div><div class="pc-avg-sub">종합 / 5.0</div></div>
-      </div>
-      ${QUESTIONS.map((q,i)=>{
-        const v=avgs[i], w=v!=null?Math.round(v/5*100):0;
-        return `<div class="q-row">
-          <div class="q-row-text">${q.text}</div>
-          <div class="q-bar-wrap"><div class="q-bar" style="width:${w}%"></div></div>
-          <div class="q-score">${fmt(v)}</div></div>`;
-      }).join('')}
-      ${comments.length?`<div class="comment-list">
-        <button class="toggle-btn" onclick="toggleComments(this,'${eid}')">💬 코멘트 ${comments.length}건 보기</button>
-        <div id="cmt-${eid}" style="display:none;margin-top:8px">
-          ${comments.map(r=>`<div class="comment-item"><div class="comment-date">${r.created_at.slice(0,10)}</div>${r.comment}</div>`).join('')}
-        </div></div>`:''}
-    </div>`;
-  }).join('');
-}
-
-window.toggleComments = (btn, id) => {
-  const el=document.getElementById('cmt-'+id);
-  const hidden=el.style.display==='none';
-  el.style.display=hidden?'block':'none';
-  btn.textContent=hidden?'💬 코멘트 접기':`💬 코멘트 ${el.querySelectorAll('.comment-item').length}건 보기`;
-};
-
 function applyFilters() {
-  let filtered = allFeedback;
+  let rows = allFeedback;
   const pv = presenterParam || document.getElementById('pfFilter')?.value || '';
   const period = document.getElementById('periodFilter')?.value;
-  if (pv) filtered = filtered.filter(r=>r.presenter_name===pv);
-  if (period) {
-    const cutoff = new Date(Date.now()-parseInt(period)*86400000).toISOString();
-    filtered = filtered.filter(r=>r.created_at>=cutoff);
-  }
-  const tc = document.getElementById('totalCount');
-  if (tc) tc.textContent = filtered.length;
-  const grouped = groupByPresenter(filtered);
-  renderSummary(grouped);
-  renderCards(grouped);
+  if (pv) rows = rows.filter(r => r.presenter_name === pv);
+  if (period) { const cut = new Date(Date.now() - period * 86400000).toISOString(); rows = rows.filter(r => r.created_at >= cut); }
+  document.getElementById('totalCount').textContent = rows.length;
+  ffRenderResults(document.getElementById('ffResults'), rows, { single: !!presenterParam });
 }
 
-async function init() {
+(async function init() {
   const root = document.getElementById('root');
-
-  const { data } = await sb.from('feature_feedback').select('*').order('created_at', { ascending:false });
+  const { data } = await sb.from('feature_feedback').select('*').order('created_at', { ascending: false });
   allFeedback = data || [];
-
   if (presenterParam) {
-    // 발표자 단독 결과 화면
     root.innerHTML = `
-      <div class="page-title">${presenterParam} 피드백 결과</div>
-      <p class="page-sub">BNI 스타챕터 피처 프레젠테이션</p>
-      <span class="pill-count" id="totalCount">—</span>
-      <span style="font-size:12px;color:#9ca3af;margin-left:6px">건</span>
-      <div style="margin-top:20px" id="detailCards"></div>
-    `;
-    document.getElementById('summaryTbl') || root.insertAdjacentHTML('beforeend', '<table id="summaryTbl" style="display:none"></table>');
+      <div class="page-title">${ffEsc(presenterParam)} 피드백 결과</div>
+      <p class="page-sub">BNI 스타챕터 피처 프레젠테이션 · 응답 <span id="totalCount">—</span>건</p>
+      <div id="ffResults"></div>`;
   } else {
-    // 전체 결과 화면
     root.innerHTML = `
       <div class="page-title">피처 피드백 결과</div>
       <p class="page-sub">BNI 스타챕터 피처 프레젠테이션</p>
       <div class="controls">
         <select id="pfFilter"><option value="">전체 발표자</option></select>
         <select id="periodFilter">
-          <option value="">전체 기간</option>
-          <option value="7">최근 7일</option>
-          <option value="30">최근 30일</option>
-          <option value="90">최근 90일</option>
+          <option value="">전체 기간</option><option value="7">최근 7일</option>
+          <option value="30">최근 30일</option><option value="90">최근 90일</option>
         </select>
-        <span class="pill-count" id="totalCount">—</span>
-        <span style="font-size:12px;color:#9ca3af">건</span>
+        <span class="pill-count" id="totalCount">—</span><span style="font-size:12px;color:#9ca3af">건</span>
       </div>
-      <div class="section-title">📋 발표자별 요약</div>
-      <div style="overflow-x:auto;margin-bottom:20px"><table class="summary-table" id="summaryTbl"></table></div>
-      <div class="section-title">📌 발표자별 상세</div>
-      <div id="detailCards"></div>
-    `;
-    const names=[...new Set(allFeedback.map(r=>r.presenter_name))].sort();
-    const sel=document.getElementById('pfFilter');
-    names.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); });
-    document.getElementById('pfFilter').addEventListener('change', applyFilters);
+      <div id="ffResults"></div>`;
+    const sel = document.getElementById('pfFilter');
+    [...new Set(allFeedback.map(r => r.presenter_name))].sort().forEach(n => sel.add(new Option(n, n)));
+    sel.addEventListener('change', applyFilters);
     document.getElementById('periodFilter').addEventListener('change', applyFilters);
   }
-
   applyFilters();
-}
-
-init();
+})();
 </script>
 </body>
 </html>
