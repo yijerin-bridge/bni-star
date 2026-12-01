@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>피처 피드백 양식 — BNI 스타챕터</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --r:#C8102E; --soft:#fdecee; --line:#d1d5db; --ink:#1f2937; --mute:#6b7280; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Noto Sans KR',sans-serif; background:#e5e7eb; color:var(--ink); }
+  .bar { position:sticky; top:0; z-index:5; background:#1f2937; color:#fff; display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:10px 16px; font-size:13px; }
+  .bar select, .bar input { padding:6px 10px; border-radius:8px; border:0; font-family:inherit; font-size:13px; }
+  .bar button { padding:7px 14px; border:0; border-radius:8px; background:var(--r); color:#fff; font-weight:800; font-family:inherit; cursor:pointer; }
+  .bar .ghost { background:#374151; }
+  .bar .sp { margin-left:auto; }
+  .sheet { width:210mm; min-height:297mm; margin:16px auto; background:#fff; padding:13mm 14mm 10mm; box-shadow:0 2px 12px rgba(0,0,0,.12); }
+  .hd { display:flex; align-items:center; gap:12px; }
+  .logo { font-size:30px; font-weight:900; color:var(--r); letter-spacing:-1px; font-style:italic; }
+  .vline { width:1px; height:26px; background:var(--line); }
+  .chap { font-size:18px; font-weight:700; }
+  .eng { margin-left:auto; font-size:9.5px; letter-spacing:2px; color:var(--mute); }
+  h1 { font-size:27px; font-weight:900; margin:6px 0 14px; letter-spacing:-.5px; }
+  .meta { display:grid; grid-template-columns:auto 1fr auto 1.3fr auto .9fr auto 1fr; gap:6px 8px; align-items:end; font-size:12px; font-weight:700; margin-bottom:12px; }
+  .meta .ln { border-bottom:1px solid #6b7280; min-height:20px; font-weight:500; font-size:12.5px; padding:0 4px; white-space:nowrap; overflow:hidden; }
+  .part { display:flex; align-items:center; gap:10px; margin:10px 0 6px; }
+  .pill { background:var(--r); color:#fff; border-radius:999px; padding:4px 14px; font-weight:900; font-size:13.5px; }
+  .pill small { font-size:9px; margin-right:5px; font-weight:700; }
+  .part .h { font-size:11px; color:var(--mute); }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .sec td { background:var(--soft); padding:5px 8px; font-weight:900; color:var(--r); font-size:13px; }
+  .sec td small { color:var(--mute); font-weight:400; font-size:10px; margin-left:6px; }
+  .sec td.n { text-align:center; width:34px; font-size:11px; }
+  .q td { padding:5px 8px; border-bottom:1px solid #f1f1f1; }
+  .q:nth-child(odd) td { background:#fafafa; }
+  .q td.no { width:24px; text-align:center; color:var(--mute); font-weight:700; }
+  .q td.tag { width:56px; color:var(--r); font-weight:900; }
+  .q td.c { text-align:center; width:34px; }
+  .q td.c i { display:inline-block; width:15px; height:15px; border:1.3px solid #6b7280; border-radius:50%; vertical-align:middle; }
+  .sub td { padding:6px 8px 8px; text-align:right; font-size:12px; font-weight:700; border-top:1px solid var(--line); }
+  .sub td span { display:inline-block; width:90px; border-bottom:1px solid #6b7280; margin:0 6px 0 14px; }
+  .box { border:1.3px solid var(--line); border-radius:6px; padding:8px 11px 9px; margin-bottom:7px; }
+  .bt { display:flex; align-items:center; gap:8px; font-weight:900; font-size:14px; }
+  .bt i { font-style:normal; width:20px; height:20px; border-radius:50%; background:var(--r); color:#fff; font-size:11px; display:inline-flex; align-items:center; justify-content:center; }
+  .bt small { font-weight:400; font-size:10px; color:var(--mute); }
+  .wl { border-bottom:1px dashed #cbd5e1; height:23px; }
+  .mth { display:flex; gap:14px; align-items:center; font-size:11.5px; margin-top:7px; }
+  .mth b { color:var(--r); }
+  .mth span::before { content:''; display:inline-block; width:11px; height:11px; border:1.2px solid #6b7280; margin-right:5px; vertical-align:-1px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .quote { text-align:center; color:var(--r); font-weight:700; font-size:12px; margin-top:8px; }
+  .quote small { color:var(--mute); font-weight:400; }
+  @media print {
+    @page { size:A4 portrait; margin:0; }
+    body { background:#fff; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .bar { display:none; }
+    .sheet { margin:0; box-shadow:none; page-break-after:always; }
+    .sheet:last-child { page-break-after:auto; }
+  }
+  @media screen and (max-width:820px) { .sheet { zoom:.45; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <span>발표자</span><select id="pSel"><option value="">(빈칸)</option></select>
+  <span>날짜</span><input type="date" id="dIn">
+  <span>매수</span><input type="number" id="nIn" min="1" max="40" value="1" style="width:64px">
+  <button class="sp" id="printBtn">🖨️ 인쇄 / PDF 저장</button>
+</div>
+<div id="sheets"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/supabase-config.js"></script>
+<script src="/portal/js/ff-core.js"></script>
+<script>
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+let members = [];
+const qs = new URLSearchParams(location.search);
+
+function sheet(p, date) {
+  const m = members.find(x => x.name === p);
+  const co = m ? [m.category, m.company].filter(Boolean).join(' · ') : '';
+  const d = date ? date.replace(/-/g, '.') : '';
+  const rows = (list, start) => list.map((q, i) => `<tr class="q"><td class="no">${start + i}</td><td class="tag">${q.tag}</td><td>${q.text}</td>${'<td class="c"><i></i></td>'.repeat(5)}</tr>`).join('');
+  const sec = (t, h) => `<tr class="sec"><td colspan="3">${t}<small>${h}</small></td>${[1,2,3,4,5].map(n => `<td class="n">${n}</td>`).join('')}</tr>`;
+  return `<div class="sheet">
+    <div class="hd"><span class="logo">BNI</span><span class="vline"></span><span class="chap">스타 챕터</span><span class="eng">FEATURE PRESENTATION FEEDBACK</span></div>
+    <h1>피처 프레젠테이션 피드백</h1>
+    <div class="meta"><span>프리젠터</span><span class="ln">${ffEsc(p)}</span><span>업종·회사</span><span class="ln">${ffEsc(co)}</span><span>날짜</span><span class="ln">${d}</span><span>작성자</span><span class="ln"></span></div>
+
+    <div class="part"><span class="pill"><small>PART 1</small>정량 피드백</span><span class="h">해당 점수에 표시해 주세요 (1 전혀 아니다 · 3 보통 · 5 매우 그렇다)</span></div>
+    <table>
+      ${sec('A. 발표 역량', '내용과 전달이 얼마나 탄탄했나요?')}${rows(FF_A, 1)}
+      <tr class="sub"><td colspan="8">A 소계<span></span>/ 25점</td></tr>
+      ${sec('B. 리퍼럴 연결력', '추천으로 이어질 만큼 구체적이었나요?')}${rows(FF_B, 6)}
+      <tr class="sub"><td colspan="8">B 소계<span></span>/ 25점</td></tr>
+    </table>
+
+    <div class="part"><span class="pill"><small>PART 2</small>정성 피드백</span><span class="h">선택 사항 · 한 줄이라도 구체적으로 적어 주시면 발표자에게 큰 도움이 됩니다.</span></div>
+    <div class="box"><div class="bt"><i>1</i>연결 가능한 리퍼럴은? <small>떠오르는 사람·업체를 1곳이라도 (이름 / 업종 / 나와의 관계)</small></div>
+      <div class="wl"></div><div class="wl"></div>
+      <div class="mth"><b>연결 방법</b>${FF_METHODS.map(x => `<span>${x}</span>`).join('')}</div></div>
+    <div class="box"><div class="bt"><i>2</i>도움이 되는 아이디어는? <small>사업·영업·발표에 보탬이 될 아이디어, 정보, 협업 제안</small></div>
+      <div class="wl"></div><div class="wl"></div></div>
+    <div class="two">
+      <div class="box"><div class="bt"><i>3</i>가장 기억에 남는 한 가지</div><div class="wl"></div><div class="wl"></div></div>
+      <div class="box"><div class="bt"><i>4</i>이것 하나만 바꾼다면</div><div class="wl"></div><div class="wl"></div></div>
+    </div>
+    <div class="quote">“우리 모두에게는 피드백을 주는 사람이 필요합니다. 그것이 우리가 성장하는 방법입니다.” <small>— 빌 게이츠</small></div>
+  </div>`;
+}
+
+function render() {
+  const n = Math.min(40, Math.max(1, +document.getElementById('nIn').value || 1));
+  const p = document.getElementById('pSel').value, d = document.getElementById('dIn').value;
+  document.getElementById('sheets').innerHTML = Array.from({ length: n }, () => sheet(p, d)).join('');
+}
+
+(async () => {
+  try { const { data } = await sb.from('members').select('name,company,category').eq('is_active', true).order('name'); members = data || []; } catch {}
+  const sel = document.getElementById('pSel');
+  members.forEach(m => sel.add(new Option(m.name, m.name)));
+  if (qs.get('presenter')) sel.value = qs.get('presenter');
+  if (qs.get('date')) document.getElementById('dIn').value = qs.get('date');
+  ['pSel', 'dIn', 'nIn'].forEach(id => document.getElementById(id).addEventListener('input', render));
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+  render();
+})();
+</script>
+</body>
+</html>
