@@ -18,10 +18,11 @@
   .sheet { width:210mm; min-height:297mm; margin:16px auto; background:#fff; padding:13mm 14mm 10mm; box-shadow:0 2px 12px rgba(0,0,0,.12); }
   .hd { display:flex; align-items:center; gap:12px; }
   .logo { font-size:30px; font-weight:900; color:var(--r); letter-spacing:-1px; font-style:italic; }
+  .logo-img { height:34px; width:auto; display:block; }
   .vline { width:1px; height:26px; background:var(--line); }
   .chap { font-size:18px; font-weight:700; }
   .eng { margin-left:auto; font-size:11px; font-weight:700; letter-spacing:2px; color:var(--mute); }
-  h1 { font-size:27px; font-weight:900; margin:6px 0 14px; letter-spacing:-.5px; }
+  h1 { font-size:27px; font-weight:900; margin:12px 0 14px; letter-spacing:-.5px; }
   .meta { display:grid; grid-template-columns:auto 1fr auto 1.3fr auto .9fr auto 1fr; gap:6px 8px; align-items:end; font-size:12px; font-weight:700; margin-bottom:12px; }
   .meta .ln { border-bottom:1px solid #6b7280; min-height:20px; font-weight:500; font-size:12.5px; padding:0 4px; white-space:nowrap; overflow:hidden; }
   .part { display:flex; align-items:center; gap:10px; margin:10px 0 6px; }
@@ -86,7 +87,7 @@ function sheet(p, date) {
   const rows = (list, start) => list.map((q, i) => `<tr class="q"><td class="no">${start + i}</td><td class="tag">${q.tag}</td><td>${q.text}</td>${'<td class="c"><i></i></td>'.repeat(5)}</tr>`).join('');
   const sec = (t, h) => `<tr class="sec"><td colspan="3">${t}<small>${h}</small></td>${[1,2,3,4,5].map(n => `<td class="n">${n}</td>`).join('')}</tr>`;
   return `<div class="sheet">
-    <div class="hd"><span class="logo">BNI</span><span class="vline"></span><span class="chap">스타 챕터</span><span class="eng">FEATURE PRESENTATION FEEDBACK</span></div>
+    <div class="hd"><img class="logo-img" src="/portal/img/bni-accelerate.png" alt="BNI Accelerate"><span class="vline"></span><span class="chap">스타 챕터</span><span class="eng">FEATURE PRESENTATION FEEDBACK</span></div>
     <h1>피처 프레젠테이션 피드백</h1>
     <div class="meta"><span>프리젠터</span><span class="ln">${ffEsc(p)}</span><span>업종·회사</span><span class="ln">${ffEsc(co)}</span><span>날짜</span><span class="ln">${d}</span><span>작성자</span><span class="ln"></span></div>
 
